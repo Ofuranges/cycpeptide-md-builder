@@ -12,8 +12,8 @@ not coordinate data reconstructed from the previews.
 1. **下载项目。** 在 GitHub 页面选择 **Code → Download ZIP** 并解压，或执行以下命令。在包含 `server.py` 和 `deploy/` 的目录继续操作，不要双击 `index.html`。
 
    ```bash
-   git clone https://github.com/Ofuranges/cycamp-md-builder.git
-   cd cycamp-md-builder
+   git clone https://github.com/Ofuranges/cycpeptide-md-builder.git
+   cd cycpeptide-md-builder
    ```
 2. **一次性准备运行环境。** 面向 Linux 工作站：需要 Bash、Python 3.10+ 和可执行的 [GROMACS](https://manual.gromacs.org/current/install-guide/index.html)。按下文“独立安装所需的外部文件”整理自己有权使用的两套膜模板、GROMACS 格式的 CHARMM36 July 2022 力场和 specbond.dat。`check` 是完整安装预检，会检查两套模板。已有两个输入 PDB 时无需 HighFold2；仅在需要生成环肽结构时配置它。只构建和下载不需要 Slurm。
 3. **在本机启动网页。** 下面假设资源已放在 `$HOME/cycamp-resources`。如在别处，请修改该路径；先确认 `gmx --version` 或 `gmx_mpi --version` 能正常运行：
