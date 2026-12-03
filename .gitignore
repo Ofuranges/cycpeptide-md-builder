@@ -1,0 +1,24 @@
+# Runtime and site-specific resources are not source.
+__pycache__/
+*.py[cod]
+.DS_Store
+.env*
+site.env
+password
+downloads/
+generated_systems/
+bundled/templates/
+bundled/forcefields/
+bundled/specbond/
+bundled/memb_gromacs/
+bundled/highfold2/
+*.log
+*.pdb
+*.gro
+*.xtc
+*.trr
+*.tpr
+*.cpt
+*.edr
+*.tar.gz
+*.zip

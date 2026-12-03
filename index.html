@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Peptide MD Builder</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Peptide MD Builder</p>
+          <h1>Linear and Cyclic Amp MD build</h1>
+          <div class="resource-row" id="resourceRow">
+            <span class="resource-pill is-pending">检查内置资源中</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="builder-grid">
+        <form class="panel build-panel" id="buildForm">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Input</p>
+              <h2>体系生成</h2>
+            </div>
+            <button class="primary-button" id="submitButton" type="submit">
+              <span id="submitText">生成文件</span>
+              <span class="spinner" id="spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <div class="upload-row">
+            <label class="drop-zone" id="linearDrop">
+              <input id="linearPdb" name="linear_pdb" type="file" accept=".pdb,chemical/x-pdb" required />
+              <span class="drop-title">线性肽 PDB</span>
+              <span class="drop-meta" id="linearMeta">选择或拖入文件</span>
+            </label>
+
+            <label class="drop-zone" id="cyclicDrop">
+              <input id="cyclicPdb" name="cyclic_pdb" type="file" accept=".pdb,chemical/x-pdb" />
+              <span class="drop-title">环肽 PDB</span>
+              <span class="drop-meta" id="cyclicMeta">选择或拖入文件</span>
+            </label>
+          </div>
+
+          <section class="structure-preview" aria-label="PDB 结构预览">
+            <div class="structure-preview-head">
+              <div>
+                <p class="panel-kicker">3Dmol</p>
+                <h2>结构预览</h2>
+              </div>
+              <div class="viewer-tools" aria-label="结构显示模式">
+                <button class="viewer-tool is-active" type="button" data-viewer-style="hybrid">Cartoon</button>
+                <button class="viewer-tool" type="button" data-viewer-style="stick">Stick</button>
+                <button class="viewer-tool" type="button" data-viewer-style="surface">Surface</button>
+                <button class="viewer-tool" type="button" id="resetViewers">Reset</button>
+              </div>
+            </div>
+            <div class="structure-viewer-grid">
+              <article class="structure-card">
+                <div class="structure-card-head">
+                  <strong>线性肽</strong>
+                  <span id="linearViewerMeta">等待 PDB</span>
+                </div>
+                <div class="structure-viewer" id="linearViewer">
+                  <span class="viewer-placeholder">等待线性肽 PDB</span>
+                </div>
+              </article>
+              <article class="structure-card">
+                <div class="structure-card-head">
+                  <strong>环肽</strong>
+                  <span id="cyclicViewerMeta">等待 PDB</span>
+                </div>
+                <div class="structure-viewer" id="cyclicViewer">
+                  <span class="viewer-placeholder">等待环肽 PDB</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="structure-preview system-preview" aria-label="完整体系预览">
+            <div class="structure-preview-head">
+              <div>
+                <p class="panel-kicker">NGL</p>
+                <h2>完整体系预览</h2>
+              </div>
+              <div class="viewer-tools" aria-label="完整体系显示模式">
+                <button class="viewer-tool is-active" type="button" data-system-style="balanced">Peptide+Membrane</button>
+                <button class="viewer-tool" type="button" data-system-style="peptide">Peptide</button>
+                <button class="viewer-tool" type="button" data-system-style="membrane">Membrane</button>
+                <button class="viewer-tool" type="button" id="resetSystemViewers">Reset</button>
+              </div>
+            </div>
+            <div class="structure-viewer-grid">
+              <article class="structure-card">
+                <div class="structure-card-head">
+                  <strong>线性体系</strong>
+                  <span id="linearSystemViewerMeta">生成后显示</span>
+                </div>
+                <div class="structure-viewer system-viewer" id="linearSystemViewer">
+                  <span class="viewer-placeholder">等待完整线性体系</span>
+                </div>
+              </article>
+              <article class="structure-card">
+                <div class="structure-card-head">
+                  <strong>环肽体系</strong>
+                  <span id="cyclicSystemViewerMeta">生成后显示</span>
+                </div>
+                <div class="structure-viewer system-viewer" id="cyclicSystemViewer">
+                  <span class="viewer-placeholder">等待完整环肽体系</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <div class="mode-row" role="radiogroup" aria-label="成环方式">
+            <label>
+              <input type="radio" name="cyclization" value="headtail" checked />
+              <span>首尾相连</span>
+            </label>
+            <label>
+              <input type="radio" name="cyclization" value="disulfide" />
+              <span>首尾 Cys 二硫键</span>
+            </label>
+          </div>
+
+          <div class="mode-row source-row" role="radiogroup" aria-label="环肽来源">
+            <label>
+              <input type="radio" name="cyclic_source" value="upload" checked />
+              <span>上传环肽 PDB</span>
+            </label>
+            <label>
+              <input type="radio" name="cyclic_source" value="highfold2" />
+              <span>HighFold2 生成</span>
+            </label>
+          </div>
+
+          <div class="field-grid">
+            <label>
+              <span>膜体系</span>
+              <select name="membrane_template" id="membraneTemplate">
+                <option value="pope_popg_3_1" selected>POPE:POPG 3:1</option>
+                <option value="dppg">DPPG</option>
+              </select>
+            </label>
+            <label>
+              <span>任务名</span>
+              <input name="job_name" id="jobName" value="peptide_pair_001" autocomplete="off" />
+            </label>
+            <label>
+              <span>生产模拟时长 ns</span>
+              <input name="duration_ns" id="durationNs" type="number" min="1" max="1000" step="1" value="30" />
+            </label>
+            <label>
+              <span>初始姿态</span>
+              <select name="orientation_mode" id="orientationMode">
+                <option value="parallel_surface" selected>parallel_surface</option>
+                <option value="auto">auto low z-span</option>
+                <option value="original">保留 PDB 姿态</option>
+                <option value="manual">手动 X/Y 旋转</option>
+              </select>
+            </label>
+            <label>
+              <span>Z 放置方式</span>
+              <select name="placement_mode" id="placementMode">
+                <option value="com_z_offset" selected>COM 到膜中心 Z 偏移</option>
+                <option value="lowest_atom_to_upper_surface">最低原子到膜面距离</option>
+              </select>
+            </label>
+            <label id="zOffsetField">
+              <span>COM Z 偏移 nm</span>
+              <input name="z_offset" type="number" step="0.05" value="2.80" />
+            </label>
+            <label id="surfaceDistanceField" hidden>
+              <span>最低原子离膜 nm</span>
+              <input name="lowest_atom_surface_distance" type="number" min="0" step="0.05" value="1.00" />
+            </label>
+            <label class="manual-orientation-field" hidden>
+              <span>X 旋转 °</span>
+              <input name="rotation_x" type="number" step="5" value="0" />
+            </label>
+            <label class="manual-orientation-field" hidden>
+              <span>Y 旋转 °</span>
+              <input name="rotation_y" type="number" step="5" value="0" />
+            </label>
+            <label>
+              <span>Z 旋转 °</span>
+              <input name="rotation_z" type="number" step="5" value="0" />
+            </label>
+          </div>
+
+          <div class="field-grid highfold-options" id="highfoldOptions" hidden>
+            <label>
+              <span>HighFold2 recycle</span>
+              <select name="highfold_num_recycle">
+                <option value="3">3</option>
+                <option value="6" selected>6</option>
+                <option value="12">12</option>
+              </select>
+            </label>
+            <label>
+              <span>HighFold2 relax</span>
+              <input name="highfold_num_relax" type="number" min="0" max="5" step="1" value="0" />
+            </label>
+            <label>
+              <span>HighFold2 model</span>
+              <input name="highfold_model_type" value="alphafold2_multimer_v3" autocomplete="off" />
+            </label>
+            <label>
+              <span>超时 min</span>
+              <input name="highfold_timeout_minutes" type="number" min="5" max="10080" step="5" value="720" />
+            </label>
+            <input name="highfold_msa_mode" type="hidden" value="single_sequence" />
+          </div>
+
+          <div class="checks">
+            <label>
+              <input name="skip_genion" value="1" type="checkbox" />
+              <span>跳过 genion</span>
+            </label>
+            <label>
+              <input id="runMdAfterBuild" name="run_md_after_build" value="1" type="checkbox" disabled />
+              <span>体系搭建完成后直接运行 MD</span>
+            </label>
+          </div>
+
+          <div class="field-grid md-run-options" id="mdRunOptions" hidden>
+            <label>
+              <span>Slurm CPU 数</span>
+              <input name="slurm_cpus" type="number" min="2" max="128" step="2" value="8" />
+            </label>
+            <label>
+              <span>Slurm 内存 GB</span>
+              <input name="slurm_memory_gb" type="number" min="1" max="1024" step="1" value="16" />
+            </label>
+            <label>
+              <span>最长运行时间 h</span>
+              <input name="slurm_time_hours" type="number" min="1" max="720" step="1" value="168" />
+            </label>
+          </div>
+        </form>
+
+        <aside class="panel result-panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Output</p>
+              <h2>生成结果</h2>
+            </div>
+            <span class="status" id="status">等待上传</span>
+          </div>
+
+          <div class="result-empty" id="emptyState">
+            <p>生成完成后，这里会出现下载链接和运行命令。</p>
+          </div>
+
+          <div class="result-body" id="resultBody" hidden>
+            <a class="download-button" id="downloadLink" href="#" download>下载 GROMACS 文件 ZIP</a>
+            <pre id="runCommands"></pre>
+            <button class="secondary-button" type="button" id="copyCommands">复制运行命令</button>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="vendor/3Dmol-min.js"></script>
+    <script src="vendor/ngl.js"></script>
+    <script src="app.js?v=slurm-dppg-20261107"></script>
+  </body>
+</html>
